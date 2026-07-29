@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del Directo · Virtual Architects</title>
+<style>
+  :root{
+    --ink:#0F1216;
+    --panel:#171B21;
+    --panel-2:#1E242C;
+    --line:#2A323C;
+    --hot:#FF4D3D;      /* rojo señal / acción principal */
+    --hot-deep:#C9301F;
+    --cyan:#38E1C6;     /* acento datos */
+    --amber:#FFC24B;    /* avisos */
+    --txt:#EDF1F6;
+    --txt-dim:#9AA6B2;
+    --ok:#3ED598;
+    --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
+    --sans:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,77,61,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(56,225,198,.07), transparent 55%),
+      var(--ink);
+    color:var(--txt);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding:28px 20px 60px;
+    min-height:100vh;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;margin-bottom:26px;
+    padding-bottom:18px;border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .live-dot{
+    width:11px;height:11px;border-radius:50%;background:var(--hot);
+    box-shadow:0 0 0 0 rgba(255,77,61,.6);animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,77,61,.55)}
+    70%{box-shadow:0 0 0 14px rgba(255,77,61,0)}
+    100%{box-shadow:0 0 0 0 rgba(255,77,61,0)}
+  }
+  .brand h1{font-size:19px;letter-spacing:.5px;font-weight:700}
+  .brand span{color:var(--txt-dim);font-size:12.5px;font-weight:500;letter-spacing:.4px}
+  .clock{
+    font-family:var(--mono);font-size:26px;font-weight:600;color:var(--cyan);
+    letter-spacing:1px;
+  }
+  .clock small{display:block;text-align:right;font-size:10.5px;color:var(--txt-dim);letter-spacing:2px;font-family:var(--sans)}
+
+  .intro{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:24px;font-size:13.5px;color:var(--txt-dim);
+  }
+  .intro b{color:var(--txt)}
+
+  .section-label{
+    font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--txt-dim);
+    margin:26px 4px 12px;font-weight:600;
+  }
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:20px;margin-bottom:16px;position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--line));
+  }
+  .card.hot{--accent:var(--hot)}
+  .card.cyan{--accent:var(--cyan)}
+  .card.amber{--accent:var(--amber)}
+
+  .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .num{
+    font-family:var(--mono);font-size:13px;color:var(--accent,var(--txt-dim));
+    font-weight:600;
+  }
+  .card h2{font-size:16.5px;font-weight:700}
+  .card .desc{font-size:13px;color:var(--txt-dim);margin-bottom:14px}
+
+  .url{
+    font-family:var(--mono);font-size:12px;color:var(--txt-dim);
+    background:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:9px 12px;margin-bottom:10px;word-break:break-all;
+    display:flex;align-items:center;gap:8px;
+  }
+  .url .tag{color:var(--accent,var(--cyan));font-weight:700;flex-shrink:0}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap}
+  a.btn, button.btn{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;
+    padding:10px 15px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--txt);transition:.15s;font-family:var(--sans);
+  }
+  a.btn:hover,button.btn:hover{border-color:var(--accent,var(--cyan));transform:translateY(-1px)}
+  a.btn.solid{background:var(--accent,var(--hot));border-color:var(--accent,var(--hot));color:#0B0D10}
+  a.btn.solid:hover{filter:brightness(1.08)}
+  .copied{color:var(--ok)!important}
+
+  .short-note{
+    font-size:12px;color:var(--amber);margin-top:12px;
+    background:rgba(255,194,75,.08);border:1px solid rgba(255,194,75,.25);
+    border-radius:8px;padding:9px 12px;
+  }
+  .short-note b{color:var(--amber)}
+
+  .playbook{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:8px;
+  }
+  .playbook h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .step{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .t{
+    font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--hot);
+    flex-shrink:0;width:74px;padding-top:1px;
+  }
+  .step .b{font-size:13.5px}
+  .step .b b{color:var(--txt)}
+  .step .b span{color:var(--txt-dim)}
+
+  footer{margin-top:30px;text-align:center;color:var(--txt-dim);font-size:11.5px;letter-spacing:.3px}
+
+  @media(max-width:560px){
+    .clock{font-size:22px}
+    .brand h1{font-size:16px}
+    body{padding:18px 12px 50px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="live-dot"></div>
+      <div>
+        <h1>PANEL DEL DIRECTO</h1>
+        <span>Virtual Architects · Masterclass · Ana &amp; María</span>
+      </div>
+    </div>
+    <div class="clock">
+      <span id="clock">--:--:--</span>
+      <small>HORA LOCAL</small>
+    </div>
+  </header>
+
+  <div class="intro">
+    Todo lo que necesitáis durante el directo, en orden de uso. Pulsa <b>Copiar</b> para llevar el enlace al portapapeles y pegarlo en el chat del webinar, o <b>Abrir</b> para verlo en otra pestaña. Ten esta página abierta en una pestaña fija toda la sesión.
+  </div>
+
+  <!-- 1. CALENDARIO -->
+  <div class="section-label">Lo que se comparte con la audiencia</div>
+
+  <div class="card hot">
+    <div class="card-head">
+      <span class="num">01</span>
+      <h2>Calendario de reservas</h2>
+    </div>
+    <p class="desc">El enlace estrella. Se pega en el chat en el bloque de oferta y se deja fijado durante todo el turno de preguntas. Es donde agendan la llamada de diagnóstico.</p>
+
+    <div class="url"><span class="tag">LARGO</span><span id="cal-long">https://api.leadconnectorhq.com/widget/booking/btOzhHVNrqrYYYbERo6C</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://api.leadconnectorhq.com/widget/booking/btOzhHVNrqrYYYbERo6C" target="_blank" rel="noopener">Abrir calendario ↗</a>
+      <button class="btn" onclick="copy('cal-long',this)">Copiar enlace largo</button>
+    </div>
+
+    <div class="url" style="margin-top:14px"><span class="tag" style="--accent:var(--cyan);color:var(--cyan)">CORTO ✓</span><span id="cal-short">https://sl1nk.com/7tgs8ca</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://sl1nk.com/7tgs8ca" target="_blank" rel="noopener" style="--accent:var(--cyan)">Abrir corto ↗</a>
+      <button class="btn" onclick="copy('cal-short',this)">Copiar enlace corto (recomendado)</button>
+    </div>
+
+    <div class="short-note">
+      <b>Usad el enlace CORTO para pegar en el chat</b> (sl1nk.com/7tgs8ca): se lee mejor y da más confianza. Los dos llevan al mismo calendario de reservas.
+    </div>
+  </div>
+
+  <!-- 2. FORMULARIO PREGUNTAS -->
+  <div class="card cyan">
+    <div class="card-head">
+      <span class="num">02</span>
+      <h2>Formulario de preguntas</h2>
+    </div>
+    <p class="desc">Se comparte al inicio y se recuerda en el turno de preguntas. La audiencia lo usa para mandar sus dudas a Alex.</p>
+    <div class="url"><span class="tag">FORM</span><span id="form">https://forms.gle/zyxmLkiZfhcgY65Q8</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://forms.gle/zyxmLkiZfhcgY65Q8" target="_blank" rel="noopener">Abrir formulario ↗</a>
+      <button class="btn" onclick="copy('form',this)">Copiar enlace</button>
+    </div>
+  </div>
+
+  <!-- 3. USO INTERNO -->
+  <div class="section-label">Solo para vosotras (no compartir)</div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">03</span>
+      <h2>Respuestas de las preguntas</h2>
+    </div>
+    <p class="desc">La hoja de cálculo donde caen las preguntas del formulario en tiempo real. Tenedla abierta para ir pasándole a Alex las mejores.</p>
+    <div class="url"><span class="tag">SHEET</span><span id="sheet">https://docs.google.com/spreadsheets/d/1YRFwpgOAfldlhITFPFd7QCKU3nYRanY9eQwdHoTWC54/edit?usp=sharing</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://docs.google.com/spreadsheets/d/1YRFwpgOAfldlhITFPFd7QCKU3nYRanY9eQwdHoTWC54/edit?usp=sharing" target="_blank" rel="noopener">Abrir hoja de preguntas ↗</a>
+      <button class="btn" onclick="copy('sheet',this)">Copiar enlace</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">04</span>
+      <h2>Registros de la masterclass</h2>
+    </div>
+    <p class="desc">Listado de inscritos. Para consultar durante el directo (comprobar asistencia, resolver dudas de acceso por privado).</p>
+    <div class="url"><span class="tag">SHEET</span><span id="reg">https://docs.google.com/spreadsheets/d/1on8XZvU6pBHodnjPoR6cLesEjqsmvNxBhMHVueEV3HI/edit?usp=sharing</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://docs.google.com/spreadsheets/d/1on8XZvU6pBHodnjPoR6cLesEjqsmvNxBhMHVueEV3HI/edit?usp=sharing" target="_blank" rel="noopener">Abrir registros ↗</a>
+      <button class="btn" onclick="copy('reg',this)">Copiar enlace</button>
+    </div>
+    <div class="short-note" style="color:var(--txt-dim);border-color:var(--line);background:var(--ink)">
+      Es el mismo Google Sheet que "Personas que agendan" — abre la <b>pestaña de Registros</b> abajo.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">05</span>
+      <h2>Personas que agendan llamada</h2>
+    </div>
+    <p class="desc">El listado en vivo de quién va reservando llamada durante el directo. Es vuestro marcador de éxito de la sesión.</p>
+    <div class="url"><span class="tag">SHEET</span><span id="agenda">https://docs.google.com/spreadsheets/d/1on8XZvU6pBHodnjPoR6cLesEjqsmvNxBhMHVueEV3HI/edit?usp=sharing</span></div>
+    <div class="actions">
+      <a class="btn solid" href="https://docs.google.com/spreadsheets/d/1on8XZvU6pBHodnjPoR6cLesEjqsmvNxBhMHVueEV3HI/edit?usp=sharing" target="_blank" rel="noopener">Abrir agendados ↗</a>
+      <button class="btn" onclick="copy('agenda',this)">Copiar enlace</button>
+    </div>
+    <div class="short-note" style="color:var(--txt-dim);border-color:var(--line);background:var(--ink)">
+      Mismo Google Sheet que "Registros" — abre la <b>pestaña de Agendados / Citas</b>. Vuestro marcador de reservas en vivo.
+    </div>
+  </div>
+
+  <!-- PLAYBOOK -->
+  <div class="section-label">Guion de uso durante el directo</div>
+  <div class="playbook">
+    <h3>🎬 Cuándo se comparte cada cosa</h3>
+    <div class="step"><div class="t">AL INICIO</div><div class="b"><b>Formulario de preguntas (02)</b> <span>— "id mandando vuestras dudas por aquí, las mejores las responde Alex en directo".</span></div></div>
+    <div class="step"><div class="t">DURANTE</div><div class="b"><b>Hoja de preguntas (03)</b> abierta en segundo plano <span>— vais seleccionando las mejores para pasárselas a Alex.</span></div></div>
+    <div class="step"><div class="t">BLOQUE OFERTA</div><div class="b"><b>Calendario (01)</b> al chat <span>— cuando Alex llegue a la slide de la llamada de diagnóstico. Pegadlo un par de veces.</span></div></div>
+    <div class="step"><div class="t">TURNO Q&amp;A</div><div class="b"><b>Calendario (01) fijado</b> en el chat <span>— es cuando más gente reserva. Repetidlo cada pocas preguntas.</span></div></div>
+    <div class="step"><div class="t">EN PARALELO</div><div class="b"><b>Agendados (05)</b> <span>— echad un ojo a quién va reservando; si un lead caliente conocido reserva, anotadlo para priorizar su llamada.</span></div></div>
+    <div class="step"><div class="t">CIERRE</div><div class="b"><b>Calendario + recordar deadline</b> <span>— "la condición de asistente caduca el domingo a las 23:59". Último empujón.</span></div></div>
+  </div>
+
+  <footer>
+    Panel de uso interno · Virtual Architects · No compartir los enlaces marcados como uso interno.
+  </footer>
+
+</div>
+
+<script>
+  // Reloj en vivo
+  function tick(){
+    const d=new Date();
+    const p=n=>String(n).padStart(2,'0');
+    document.getElementById('clock').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  tick(); setInterval(tick,1000);
+
+  // Copiar al portapapeles — con respaldo para file:// y navegadores sin clipboard API
+  function copy(id,btn){
+    const el=document.getElementById(id);
+    const text=el.textContent.trim();
+    if(text.startsWith('[')){ // placeholder
+      const o=btn.textContent;
+      btn.textContent='Rellena el enlace primero';
+      setTimeout(()=>btn.textContent=o,1600);
+      return;
+    }
+    const ok=()=>{
+      const orig=btn.dataset.orig||btn.textContent;
+      btn.dataset.orig=orig;
+      btn.textContent='¡Copiado ✓';
+      btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent=orig;btn.classList.remove('copied')},1500);
+    };
+    const fail=()=>{
+      // último recurso: seleccionar el texto para que el usuario copie con Ctrl+C
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      const sel=window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const orig=btn.dataset.orig||btn.textContent;
+      btn.dataset.orig=orig;
+      btn.textContent='Selecciona y Ctrl+C';
+      setTimeout(()=>{btn.textContent=orig},2500);
+    };
+    // Método 1: Clipboard API (HTTPS o algunos file://)
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok).catch(()=>tryExec());
+    } else {
+      tryExec();
+    }
+    // Método 2: textarea temporal + execCommand (funciona en file:// local)
+    function tryExec(){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=text;
+        ta.style.position='fixed';
+        ta.style.top='-9999px';
+        ta.setAttribute('readonly','');
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0,text.length);
+        const done=document.execCommand('copy');
+        document.body.removeChild(ta);
+        done?ok():fail();
+      }catch(e){ fail(); }
+    }
+  }
+  // Abrir placeholders (registros/agenda) si tienen URL
+  function openIf(id){
+    const t=document.getElementById(id).textContent.trim();
+    if(t.startsWith('http')) window.open(t,'_blank','noopener');
+    else alert('Pega primero el enlace en el recuadro (doble clic sobre el texto para editarlo).');
+  }
+  function openReg(){openIf('reg')}
+  function openAgenda(){openIf('agenda')}
+
+  // Clic sobre cualquier enlace = COPIARLO directamente (best-effort en file://)
+  ['cal-long','cal-short','form','sheet','reg','agenda'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.style.cursor='pointer';
+    el.title='Clic para copiar';
+    el.addEventListener('click',()=>{
+      const t=el.textContent.trim();
+      if(t.startsWith('[')) return;
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      const sel=window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      let done=false;
+      try{ done=document.execCommand('copy'); }catch(e){}
+      if(!done && navigator.clipboard){ navigator.clipboard.writeText(t).catch(()=>{}); }
+      const prevBg=el.style.background;
+      el.style.background='rgba(62,213,152,.25)';
+      el.style.transition='background .2s';
+      const badge=document.createElement('span');
+      badge.textContent='  ✓ copiado';
+      badge.style.color='#3ED598';badge.style.fontWeight='700';
+      el.appendChild(badge);
+      setTimeout(()=>{el.style.background=prevBg;badge.remove();sel.removeAllRanges();},1400);
+    });
+  });
+</script>
+</body>
+</html>
